@@ -48,7 +48,8 @@ from .win32_api import (
 _TIMER_ID = 1
 _CMD_TOGGLE = 1001
 _CMD_OPEN_CONFIG = 1002
-_CMD_EXIT = 1003
+_CMD_RELOAD_CONFIG = 1003
+_CMD_EXIT = 1004
 _TRAY_GUID = uuid.UUID("{A4C92E11-8B47-4E3A-9C12-6F81D53B2049}")
 
 
@@ -76,9 +77,9 @@ class IdleAlertTrayApp:
         except OSError:
             return 0
 
-    def _reload_config_if_changed(self) -> None:
+    def _reload_config(self, force: bool = False) -> None:
         mtime_ns = self._read_mtime_ns()
-        if mtime_ns != self._config_mtime_ns:
+        if force or mtime_ns != self._config_mtime_ns:
             old_poll = self._config.poll_interval_ms
             self._config = load_config(self._config_path)
             self._config_mtime_ns = mtime_ns
@@ -86,6 +87,8 @@ class IdleAlertTrayApp:
                 self._monitor.reset()
             if self._hwnd and self._config.poll_interval_ms != old_poll:
                 user32.SetTimer(self._hwnd, _TIMER_ID, self._config.poll_interval_ms, None)
+            if force:
+                self._update_tray_icon()
 
     def _current_icon_key(self) -> str:
         if not self._config.enabled:
@@ -138,8 +141,8 @@ class IdleAlertTrayApp:
         nid = self._build_nid(NIF_INFO)
         nid.szInfoTitle = "IdleAlert: System im Leerlauf"
         nid.szInfo = (
-            f"CPU (< {self._config.cpu_max_percent:.0f}%) und "
-            f"Disk IO (< {self._config.disk_max_percent:.0f}%) "
+            f"CPU (< {self._config.cpu_min_percent:.0f}%) und "
+            f"Disk IO (< {self._config.disk_min_percent:.0f}%) "
             f"seit > {self._config.duration_seconds}s ruhig."
         )
         nid.dwInfoFlags = NIIF_INFO
@@ -148,8 +151,8 @@ class IdleAlertTrayApp:
     def _toggle_enabled(self) -> None:
         new_cfg = AlertConfig(
             enabled=not self._config.enabled,
-            cpu_max_percent=self._config.cpu_max_percent,
-            disk_max_percent=self._config.disk_max_percent,
+            cpu_min_percent=self._config.cpu_min_percent,
+            disk_min_percent=self._config.disk_min_percent,
             duration_seconds=self._config.duration_seconds,
             poll_interval_ms=self._config.poll_interval_ms,
         )
@@ -161,7 +164,7 @@ class IdleAlertTrayApp:
         self._update_tray_icon()
 
     def _poll(self) -> None:
-        self._reload_config_if_changed()
+        self._reload_config()
         cpu_pct, disk_pct = self._sampler.sample()
         self._last_status = self._monitor.update(
             cpu_pct, disk_pct, time.monotonic(), self._config
@@ -178,6 +181,7 @@ class IdleAlertTrayApp:
         user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
         user32.AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, f"Config: {self._config_path}")
         user32.AppendMenuW(menu, MF_STRING, _CMD_OPEN_CONFIG, "config.json öffnen")
+        user32.AppendMenuW(menu, MF_STRING, _CMD_RELOAD_CONFIG, "Config neu laden")
         user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
         user32.AppendMenuW(menu, MF_STRING, _CMD_EXIT, "Beenden")
 
@@ -193,6 +197,8 @@ class IdleAlertTrayApp:
         elif cmd == _CMD_OPEN_CONFIG:
             ensure_config_file(self._config_path)
             open_in_default_editor(self._config_path)
+        elif cmd == _CMD_RELOAD_CONFIG:
+            self._reload_config(force=True)
         elif cmd == _CMD_EXIT:
             user32.DestroyWindow(self._hwnd)
 

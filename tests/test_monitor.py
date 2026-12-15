@@ -10,7 +10,7 @@ from idle_alert.monitor import IdleMonitor
 
 class MonitorTests(unittest.TestCase):
     def test_notifies_once_after_duration_and_resets_after_spike(self) -> None:
-        cfg = AlertConfig(cpu_max_percent=30.0, disk_max_percent=30.0, duration_seconds=60)
+        cfg = AlertConfig(cpu_min_percent=30.0, disk_min_percent=30.0, duration_seconds=60)
         mon = IdleMonitor()
 
         s1 = mon.update(10.0, 5.0, 100.0, cfg)

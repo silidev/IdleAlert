@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "IdleAlert"
-DEFAULT_CPU_MAX_PERCENT = 30.0
-DEFAULT_DISK_MAX_PERCENT = 30.0
+DEFAULT_CPU_MIN_PERCENT = 30.0
+DEFAULT_DISK_MIN_PERCENT = 30.0
 DEFAULT_DURATION_SECONDS = 60
 DEFAULT_POLL_INTERVAL_MS = 1000
 
@@ -19,8 +19,8 @@ class AlertConfig:
     """User-configurable thresholds and state for IdleAlert."""
 
     enabled: bool = True
-    cpu_max_percent: float = DEFAULT_CPU_MAX_PERCENT
-    disk_max_percent: float = DEFAULT_DISK_MAX_PERCENT
+    cpu_min_percent: float = DEFAULT_CPU_MIN_PERCENT
+    disk_min_percent: float = DEFAULT_DISK_MIN_PERCENT
     duration_seconds: int = DEFAULT_DURATION_SECONDS
     poll_interval_ms: int = DEFAULT_POLL_INTERVAL_MS
 
@@ -28,8 +28,8 @@ class AlertConfig:
         """Serialize configuration to JSON-compatible dictionary."""
         return {
             "enabled": self.enabled,
-            "cpuMaxPercent": self.cpu_max_percent,
-            "diskMaxPercent": self.disk_max_percent,
+            "cpuMinPercent": self.cpu_min_percent,
+            "diskMinPercent": self.disk_min_percent,
             "durationSeconds": self.duration_seconds,
             "pollIntervalMs": self.poll_interval_ms,
         }
@@ -60,10 +60,12 @@ def parse_config(raw: object) -> AlertConfig:
     if not isinstance(raw, dict):
         return AlertConfig()
     enabled = raw.get("enabled")
+    cpu_raw = raw.get("cpuMinPercent", raw.get("cpuMaxPercent"))
+    disk_raw = raw.get("diskMinPercent", raw.get("diskMaxPercent"))
     return AlertConfig(
         enabled=enabled if isinstance(enabled, bool) else True,
-        cpu_max_percent=_clamp_percent(raw.get("cpuMaxPercent"), DEFAULT_CPU_MAX_PERCENT),
-        disk_max_percent=_clamp_percent(raw.get("diskMaxPercent"), DEFAULT_DISK_MAX_PERCENT),
+        cpu_min_percent=_clamp_percent(cpu_raw, DEFAULT_CPU_MIN_PERCENT),
+        disk_min_percent=_clamp_percent(disk_raw, DEFAULT_DISK_MIN_PERCENT),
         duration_seconds=_clamp_int(
             raw.get("durationSeconds"), DEFAULT_DURATION_SECONDS, 1, 86400
         ),

@@ -9,10 +9,10 @@ Wenn im Hintergrund ein langer Download, ein Backup oder ein Build läuft, möch
 - **Starten (ohne Konsole):** `pythonw.exe run.pyw`
 - **Tray-Steuerung:**
   - **Linksklick** auf das Tray-Icon aktiviert/deaktiviert die Überwachung.
-  - **Rechtsklick** öffnet das Menü mit aktuellem Live-Status, Umschalter, dem Pfad zur `config.json`, einem Button zum direkten Öffnen im Standard-Editor sowie „Beenden“.
-- **Konfiguration (`%LOCALAPPDATA%\IdleAlert\config.json`):** Wird beim ersten Start automatisch angelegt und bei Änderungen automatisch neu geladen:
+  - **Rechtsklick** öffnet das Menü mit aktuellem Live-Status, Umschalter, dem Pfad zur `config.json`, Buttons zum Öffnen im Standard-Editor und zum sofortigen Neuladen sowie „Beenden“.
+- **Konfiguration (`%LOCALAPPDATA%\IdleAlert\config.json`):** Wird beim ersten Start automatisch angelegt und bei Änderungen (oder über „Config neu laden“) eingelesen:
   - `enabled`: `true` / `false`
-  - `cpuMaxPercent`: Standard `30.0`
-  - `diskMaxPercent`: Standard `30.0`
+  - `cpuMinPercent`: Standard `30.0`
+  - `diskMinPercent`: Standard `30.0`
   - `durationSeconds`: Standard `60`
   - `pollIntervalMs`: Standard `1000`

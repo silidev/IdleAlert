@@ -56,8 +56,8 @@ class IdleMonitor:
             )
 
         below = (
-            cpu_percent < config.cpu_max_percent
-            and disk_percent < config.disk_max_percent
+            cpu_percent < config.cpu_min_percent
+            and disk_percent < config.disk_min_percent
         )
         if not below:
             self.reset()

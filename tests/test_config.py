@@ -28,8 +28,8 @@ class ConfigTests(unittest.TestCase):
             path = Path(tmp) / "IdleAlert" / "config.json"
             original = AlertConfig(
                 enabled=False,
-                cpu_max_percent=25.0,
-                disk_max_percent=15.0,
+                cpu_min_percent=25.0,
+                disk_min_percent=15.0,
                 duration_seconds=90,
                 poll_interval_ms=2000,
             )
@@ -43,24 +43,29 @@ class ConfigTests(unittest.TestCase):
             created = ensure_config_file(path)
             self.assertEqual(created, path)
             self.assertTrue(path.exists())
-            custom = AlertConfig(cpu_max_percent=40.0)
+            custom = AlertConfig(cpu_min_percent=40.0)
             save_config(custom, path)
             ensure_config_file(path)
-            self.assertEqual(load_config(path).cpu_max_percent, 40.0)
+            self.assertEqual(load_config(path).cpu_min_percent, 40.0)
 
     def test_parse_clamps_invalid_values(self) -> None:
         cfg = parse_config({
             "enabled": "yes",
-            "cpuMaxPercent": 250,
-            "diskMaxPercent": -5,
+            "cpuMinPercent": 250,
+            "diskMinPercent": -5,
             "durationSeconds": 0,
             "pollIntervalMs": 10,
         })
         self.assertEqual(cfg.enabled, True)
-        self.assertEqual(cfg.cpu_max_percent, 100.0)
-        self.assertEqual(cfg.disk_max_percent, 1.0)
+        self.assertEqual(cfg.cpu_min_percent, 100.0)
+        self.assertEqual(cfg.disk_min_percent, 1.0)
         self.assertEqual(cfg.duration_seconds, 1)
         self.assertEqual(cfg.poll_interval_ms, 250)
+
+    def test_parse_supports_legacy_max_keys(self) -> None:
+        cfg = parse_config({"cpuMaxPercent": 22, "diskMaxPercent": 18})
+        self.assertEqual(cfg.cpu_min_percent, 22.0)
+        self.assertEqual(cfg.disk_min_percent, 18.0)
 
     def test_get_config_path_uses_local_app_data(self) -> None:
         path = get_config_path(r"C:\Temp\LocalApp")
