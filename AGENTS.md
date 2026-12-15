@@ -14,6 +14,15 @@ Dependency-free Python 3.11+ Windows system tray application (`ctypes` + `pdh.dl
 - `idle_alert/win32_api.py` & `idle_alert/tray.py`: Hidden Win32 message window (`Shell_NotifyIconW` with `NIF_GUID` and `NIF_INFO` toast notifications, `TaskbarCreated` recovery, `Local\IdleAlert_TrayMutex` single-instance lock, `NotifyIconSettings\IsPromoted`).
 - `run.pyw`: Console-less launcher (`pythonw.exe`).
 
+## Restarting the Tray Process
+
+After any code changes, always stop the running `IdleAlert` `pythonw.exe` instance and relaunch it visibly on `WinSta0\Default` (so the user can test immediately without manual restart):
+
+1. Stop existing instance:
+   `Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -like '*IdleAlert*run.pyw*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`
+2. Relaunch visibly via `start-visible.ps1 -NoConsole -Wait` with `IsDaemon: true`:
+   `pwsh -NoProfile -File "L:\Dropbox\Prog\antigravity\antigravity-GUI-viewer\scripts\start-visible.ps1" -NoConsole -Wait pythonw.exe "L:\Dropbox\Prog\antigravity\IdleAlert\run.pyw"`
+
 ## Testing
 
 ```powershell
