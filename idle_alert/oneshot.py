@@ -17,6 +17,7 @@ from .fullscreen_alert import (
 )
 from .metrics import SystemMetricsSampler
 from .monitor import IdleMonitor
+from .win32_api import get_user_idle_seconds
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,7 @@ class OneShotOptions:
     abort_if_path: str | None = None
     message: str = DEFAULT_ALERT_MESSAGE
     sound_alias: str = DEFAULT_SOUND_ALIAS
+    user_idle_seconds: float = 30.0
 
 
 def parse_cli_args(argv: Sequence[str] | None = None) -> OneShotOptions:
@@ -62,6 +64,12 @@ def parse_cli_args(argv: Sequence[str] | None = None) -> OneShotOptions:
         default=DEFAULT_SOUND_ALIAS,
         help="Windows sound alias to play when alerting.",
     )
+    parser.add_argument(
+        "--user-idle-seconds",
+        type=float,
+        default=30.0,
+        help="Minimum seconds without mouse/keyboard input before alerting.",
+    )
     ns = parser.parse_args(list(argv) if argv is not None else None)
     return OneShotOptions(
         once_fullscreen=bool(ns.once_fullscreen),
@@ -69,6 +77,7 @@ def parse_cli_args(argv: Sequence[str] | None = None) -> OneShotOptions:
         abort_if_path=ns.abort_if_path,
         message=str(ns.message).replace("\\n", "\n"),
         sound_alias=str(ns.sound_alias),
+        user_idle_seconds=max(0.0, float(ns.user_idle_seconds)),
     )
 
 
@@ -91,6 +100,7 @@ def run_oneshot_fullscreen(
     monotonic_fn: Callable[[], float] = time.monotonic,
     alert_fn: Callable[[str, str], None] = show_fullscreen_alert,
     abort_check_fn: Callable[[str | None], bool] = should_abort_for_path,
+    user_idle_fn: Callable[[], float] = get_user_idle_seconds,
 ) -> int:
     """Wait until system is idle (or abort path appears), then show fullscreen alert."""
     if abort_check_fn(options.abort_if_path):
@@ -117,7 +127,7 @@ def run_oneshot_fullscreen(
                 return 0
             cpu_pct, disk_pct = active_sampler.sample()
             status = monitor.update(cpu_pct, disk_pct, monotonic_fn(), cfg)
-            if status.should_notify:
+            if status.notified and user_idle_fn() >= options.user_idle_seconds:
                 break
             sleep_fn(poll_seconds)
     finally:

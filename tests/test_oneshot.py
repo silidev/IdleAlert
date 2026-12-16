@@ -31,6 +31,7 @@ class OneShotTests(unittest.TestCase):
         self.assertEqual(opts.initial_delay_seconds, 0.0)
         self.assertIsNone(opts.abort_if_path)
         self.assertEqual(opts.sound_alias, r"C:\Windows\Media\Alarm07.wav")
+        self.assertEqual(opts.user_idle_seconds, 30.0)
 
     def test_parse_cli_args_flags(self) -> None:
         opts = parse_cli_args([
@@ -82,6 +83,7 @@ class OneShotTests(unittest.TestCase):
                 monotonic_fn=lambda: now[0],
                 alert_fn=lambda msg, snd: alerts.append((msg, snd)),
                 abort_check_fn=lambda _: False,
+                user_idle_fn=lambda: 35.0,
             )
             self.assertEqual(rc, 0)
             self.assertEqual(alerts, [("Test Alert", "SystemExclamation")])
@@ -115,6 +117,42 @@ class OneShotTests(unittest.TestCase):
             )
             self.assertEqual(rc, 0)
             self.assertEqual(alerts, [])
+
+    def test_oneshot_waits_for_user_inactivity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_path = Path(tmp) / "config.json"
+            cfg_path.write_text(
+                json.dumps({"durationSeconds": 1, "pollIntervalMs": 1000}),
+                encoding="utf-8",
+            )
+            now = [0.0]
+            user_idle_values = [5.0, 10.0, 29.0, 31.0]
+            alerts: list[tuple[str, str]] = []
+
+            def fake_user_idle() -> float:
+                if user_idle_values:
+                    return user_idle_values.pop(0)
+                return 31.0
+
+            sampler = _FakeSampler([(5.0, 5.0)] * 10)
+            opts = OneShotOptions(
+                once_fullscreen=True,
+                user_idle_seconds=30.0,
+                message="Idle!",
+            )
+            rc = run_oneshot_fullscreen(
+                opts,
+                sampler=sampler,
+                config_path=cfg_path,
+                sleep_fn=lambda s: now.__setitem__(0, now[0] + s),
+                monotonic_fn=lambda: now[0],
+                alert_fn=lambda msg, snd: alerts.append((msg, snd)),
+                abort_check_fn=lambda _: False,
+                user_idle_fn=fake_user_idle,
+            )
+            self.assertEqual(rc, 0)
+            self.assertEqual(alerts, [("Idle!", r"C:\Windows\Media\Alarm07.wav")])
+            self.assertEqual(user_idle_values, [])
 
 
 if __name__ == "__main__":

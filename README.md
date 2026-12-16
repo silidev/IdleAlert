@@ -8,7 +8,7 @@ Wenn im Hintergrund ein langer Download, ein Backup oder ein Build läuft, möch
 
 - **Warnroter Vollbild-One-Shot-Alert (Boot vor VeraCrypt & nach `afterDecryption.ps1`):**
   - Läuft `L:`-unabhängig aus `C:\progs\IdleAlert` (`scripts/deploy-to-c.ps1` nach Code-Änderungen ausführen).
-  - Spielt beim Erreichen des Idle-Zustands den kurzen Windows-Default-Ton `SystemExclamation` und öffnet ein warnrotes Vollbild-Fenster (schließt per Mausklick oder `Esc`/`Enter`/`Space`).
+  - Spielt beim Erreichen des Idle-Zustands (erst nach mind. 30 s ohne Maus-/Tastatureingabe) `Alarm07.wav` und öffnet ein warnrotes Vollbild-Fenster (schließt per Mausklick oder `Esc`/`Enter`/`Space`).
   - Phase 1 (`Startup\IdleAlert-PreVeraCrypt.lnk`) bricht automatisch ab, falls `L:\` vorher entschlüsselt wird.
 - **Starten (ohne Konsole):** `pythonw.exe run.pyw`
 - **Tray-Steuerung:**

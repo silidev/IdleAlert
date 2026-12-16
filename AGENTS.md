@@ -12,7 +12,7 @@ Dependency-free Python 3.11+ Windows system tray application (`ctypes` + `pdh.dl
 - `idle_alert/monitor.py`: Pure `IdleMonitor` edge-triggered state machine (notifies once after continuous below-threshold duration; resets when CPU or Disk IO exceeds threshold or when disabled).
 - `idle_alert/icons.py`: In-memory 16x16 ARGB `HICON` generator (`active`, `idle_notified`, `disabled`).
 - `idle_alert/win32_api.py` & `idle_alert/tray.py`: Hidden Win32 message window (`Shell_NotifyIconW` with `NIF_GUID` and `NIF_INFO` toast notifications, `TaskbarCreated` recovery, `Local\IdleAlert_TrayMutex` single-instance lock, `NotifyIconSettings\IsPromoted`).
-- `idle_alert/fullscreen_alert.py` & `idle_alert/oneshot.py`: One-shot CLI mode (`--once-fullscreen`, `--initial-delay`, `--abort-if-path`, `--message`, `--sound-alias`) playing `SystemExclamation` and showing a click-to-close warning-red fullscreen Win32 window across the virtual screen.
+- `idle_alert/fullscreen_alert.py` & `idle_alert/oneshot.py`: One-shot CLI mode (`--once-fullscreen`, `--initial-delay`, `--abort-if-path`, `--message`, `--sound-alias`, `--user-idle-seconds` default `30.0` via `GetLastInputInfo`) playing `C:\Windows\Media\Alarm07.wav` and showing a click-to-close warning-red fullscreen Win32 window across the virtual screen.
 - `scripts/deploy-to-c.ps1`: Mirrors runtime (`idle_alert/`, `run.pyw`) to `C:\progs\IdleAlert` so pre-VeraCrypt boot alerts (`Startup\IdleAlert-PreVeraCrypt.lnk` with `--abort-if-path L:\`) and `afterDecryption.ps1` work without `L:\` dependencies; both `C:\progs\IdleAlert` and `%LOCALAPPDATA%\IdleAlert` are backed up by `pc2dbxBak1`.
 - `run.pyw`: Console-less launcher (`pythonw.exe`).
 
