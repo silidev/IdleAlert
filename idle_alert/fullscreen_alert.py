@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import winsound
 from ctypes import wintypes
 
@@ -45,7 +46,7 @@ _WARNING_RED_COLORREF = 0x001818D4
 _WHITE_COLORREF = 0x00FFFFFF
 
 DEFAULT_ALERT_MESSAGE = "IdleAlert: System ist idle\nKlicken zum Schließen"
-DEFAULT_SOUND_ALIAS = "SystemExclamation"
+DEFAULT_SOUND_ALIAS = r"C:\Windows\Media\Alarm07.wav"
 
 
 class _PAINTSTRUCT(ctypes.Structure):
@@ -96,9 +97,14 @@ gdi32.CreateFontW.restype = wintypes.HFONT
 
 
 def play_default_alert_sound(sound_alias: str = DEFAULT_SOUND_ALIAS) -> None:
-    """Play a short Windows default sound asynchronously."""
+    """Play a Windows .wav file or sound alias asynchronously."""
+    flags = (
+        winsound.SND_FILENAME
+        if sound_alias.lower().endswith(".wav") or os.path.isfile(sound_alias)
+        else winsound.SND_ALIAS
+    )
     try:
-        winsound.PlaySound(sound_alias, winsound.SND_ALIAS | winsound.SND_ASYNC)
+        winsound.PlaySound(sound_alias, flags | winsound.SND_ASYNC)
     except RuntimeError:
         pass
 

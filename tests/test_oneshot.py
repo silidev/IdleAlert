@@ -30,7 +30,7 @@ class OneShotTests(unittest.TestCase):
         self.assertFalse(opts.once_fullscreen)
         self.assertEqual(opts.initial_delay_seconds, 0.0)
         self.assertIsNone(opts.abort_if_path)
-        self.assertEqual(opts.sound_alias, "SystemExclamation")
+        self.assertEqual(opts.sound_alias, r"C:\Windows\Media\Alarm07.wav")
 
     def test_parse_cli_args_flags(self) -> None:
         opts = parse_cli_args([
