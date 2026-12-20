@@ -1,22 +1,30 @@
 # IdleAlert
 
 ## Motivation
+When a long download, backup, or build is running in the background, you want to know as soon as the machine is genuinely idle again—without constantly watching Task Manager. **IdleAlert** sits quietly in the Windows system tray and notifies you once both CPU and disk utilization (across all physical drives) stay continuously below configurable thresholds for a set duration.
 
-Wenn im Hintergrund ein langer Download, ein Backup oder ein Build läuft, möchte man benachrichtigt werden, sobald der Rechner wieder wirklich ruhig ist — ohne ständig auf den Task-Manager schauen zu müssen. IdleAlert sitzt unauffällig im Windows-System-Tray und sendet eine Windows-Benachrichtigung, sobald sowohl CPU- als auch Datenträger-Auslastung (alle physischen Laufwerke) ununterbrochen länger als eine konfigurierbare Zeitspanne unter dem Schwellwert liegen.
-
-## In Testing
-
-- **Warnroter Vollbild-One-Shot-Alert (Boot vor VeraCrypt & nach `afterDecryption.ps1`):**
-  - Läuft `L:`-unabhängig aus `C:\progs\IdleAlert` (`scripts/deploy-to-c.ps1` nach Code-Änderungen ausführen).
-  - Spielt beim Erreichen des Idle-Zustands (erst nach mind. 30 s ohne Maus-/Tastatureingabe) `Alarm07.wav` und öffnet ein warnrotes Vollbild-Fenster (schließt per Mausklick oder `Esc`/`Enter`/`Space`).
-  - Phase 1 (`Startup\IdleAlert-PreVeraCrypt.lnk`) bricht automatisch ab, falls `L:\` vorher entschlüsselt wird.
-- **Starten (ohne Konsole):** `pythonw.exe run.pyw`
-- **Tray-Steuerung:**
-  - **Linksklick** auf das Tray-Icon aktiviert/deaktiviert die Überwachung.
-  - **Rechtsklick** öffnet das Menü mit aktuellem Live-Status, Umschalter, dem Pfad zur `config.json`, Buttons zum Öffnen im Standard-Editor und zum sofortigen Neuladen sowie „Beenden“.
-- **Konfiguration (`%LOCALAPPDATA%\IdleAlert\config.json`):** Wird beim ersten Start automatisch angelegt und bei Änderungen (oder über „Config neu laden“) eingelesen:
+## Usage
+- **Start (no console):**
+  ```powershell
+  pythonw.exe run.pyw
+  ```
+- **System Tray:**
+  - **Left-click:** Toggles monitoring on or off.
+  - **Right-click:** Opens the menu with live status, pause/resume toggle, path to `config.json`, buttons to open or reload the config, and Exit.
+- **Configuration (`%LOCALAPPDATA%\IdleAlert\config.json`):** Created automatically on first run:
   - `enabled`: `true` / `false`
-  - `cpuMinPercent`: Standard `30.0`
-  - `diskMinPercent`: Standard `30.0`
-  - `durationSeconds`: Standard `60`
-  - `pollIntervalMs`: Standard `1000`
+  - `cpuMinPercent`: default `30.0`
+  - `diskMinPercent`: default `30.0`
+  - `durationSeconds`: default `60`
+  - `pollIntervalMs`: default `1000`
+- **Optional One-Shot Fullscreen Alert:**
+  - Plays `Alarm07.wav` and opens a red fullscreen alert once the system stays idle (after at least 30 seconds without mouse/keyboard input). Close with a mouse click, `Esc`, `Enter`, or `Space`.
+  - Supports `--abort-if-path <path>` to cancel automatically if a path (e.g., an encrypted drive) becomes available first.
+  - Use `scripts/deploy-to-c.ps1` to mirror the runtime files into `C:\progs\IdleAlert` for standalone boot use.
+
+## Tested On
+- Windows 10 Pro (64-bit)
+- Python 3.11
+
+## More Tools
+- Web catalog: [silidev.github.io](https://silidev.github.io/)
